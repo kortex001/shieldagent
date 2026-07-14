@@ -1,0 +1,12 @@
+{
+  "name": "@shieldagent/pi-extension",
+  "version": "0.0.1",
+  "description": "shieldagent policy bridge for Pi (pi-coding-agent)",
+  "type": "module",
+  "main": "./index.ts",
+  "private": true,
+  "keywords": [
+    "pi-extension",
+    "shieldagent"
+  ]
+}

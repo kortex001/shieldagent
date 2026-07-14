@@ -1,0 +1,82 @@
+---
+title: Alias dei Pacchetti
+description: "Alias registrati per la prevenzione del typosquatting e come funzionano"
+icon: copy
+---
+
+## Pacchetto ufficiale
+
+Il pacchetto npm canonico è **`shieldagent`**:
+
+```bash
+npm install -g shieldagent
+# oppure
+bun add -g shieldagent
+```
+
+---
+
+## Perché possediamo i nomi alias
+
+Il typosquatting è un attacco alla supply chain comune in cui un attore malevolo registra un nome di pacchetto che dista una pressione di tasto da un pacchetto popolare. Gli utenti ignari che commettono errori di battitura nel comando di installazione finiscono per eseguire codice controllato dall'attaccante con accesso completo al sistema - esattamente il tipo di minaccia che ShieldAgent AI è progettato per difendere.
+
+Per eliminare questa superficie di attacco, **possediamo preventivamente tutti gli errori di battitura comuni e le varianti di formattazione** di `shieldagent` su npm. Nessuno di questi nomi può essere registrato da terze parti. Ognuno di essi è un proxy sottile che installa e delega al vero pacchetto `shieldagent`.
+
+---
+
+## Alias registrati
+
+**Varianti di formattazione** - modi diversi di scrivere "shieldagent ai":
+
+| Pacchetto | Stato |
+|---------|--------|
+| `shieldagent` | ✅ Pubblicato |
+| `shieldagent-ai` | ⏳ In attesa di supporto npm |
+| `fail-proof-ai` | ⏳ In attesa di supporto npm |
+| `shieldagent_ai` | ⏳ In attesa di supporto npm |
+| `fail_proof_ai` | ⏳ In attesa di supporto npm |
+| `fail-proofai` | ⏳ In attesa di supporto npm |
+
+**Errori di battitura `failprof*`** - manca una `o` da "proof":
+
+| Pacchetto | Stato |
+|---------|--------|
+| `failprof` | ✅ Pubblicato |
+| `failprof-ai` | ✅ Pubblicato |
+| `failprofai` | ⏳ In attesa di supporto npm |
+| `fail-prof-ai` | ⏳ In attesa di supporto npm |
+| `failprof_ai` | ⏳ In attesa di supporto npm |
+
+**Errori di battitura `faliproof*`** - `a` e `i` scambiate:
+
+| Pacchetto | Stato |
+|---------|--------|
+| `faliproof` | ✅ Pubblicato |
+| `faliproof-ai` | ✅ Pubblicato |
+| `faliproofai` | ⏳ In attesa di supporto npm |
+
+> **Perché in attesa?** La politica di prevenzione dello spam di npm blocca i nomi che si normalizzano alla stessa stringa di un pacchetto esistente dopo aver rimosso la punteggiatura ed eseguito controlli di somiglianza. Abbiamo contattato il supporto npm per riservare questi nomi a scopo di protezione dal typosquatting. Verranno attivati una volta approvati.
+
+Puoi verificare che qualsiasi alias pubblicato sia di nostra proprietà:
+
+```bash
+npm info shieldagent
+# Cerca: "Naved Sheikh" nel campo dei manutentori
+```
+
+---
+
+## Come funzionano gli alias
+
+Ogni pacchetto alias:
+
+1. Elenca `shieldagent` come dipendenza - così il vero pacchetto (inclusa la sua configurazione del hook `postinstall`) viene eseguito al momento dell'installazione
+2. Espone un binario che corrisponde al proprio nome (ad es. `failprof-ai`) che proxy tutti gli argomenti al binario `shieldagent`
+
+Il proxy è uno script Node di due righe; non c'è logica, nessuna chiamata di rete e nessuna raccolta di dati oltre a quella che fa `shieldagent` stesso.
+
+---
+
+## Se trovi un nome che abbiamo perso
+
+Apri una segnalazione su [shieldagent/shieldagent](https://github.com/kortex001/shieldagent/issues) e lo registreremo.

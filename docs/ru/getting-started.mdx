@@ -1,0 +1,195 @@
+---
+title: Быстрый старт
+description: "Установите shieldagent, включите политики и дайте своим агентам работать надёжно"
+icon: rocket
+---
+
+## Требования
+
+- **Node.js** >= 20.9.0
+- **Bun** >= 1.3.0 (опционально - требуется только для сборки из исходного кода)
+
+---
+
+## Установка
+
+<CodeGroup>
+
+```bash npm
+npm install -g shieldagent
+```
+
+```bash bun
+bun add -g shieldagent
+```
+
+</CodeGroup>
+
+---
+
+## Быстрый старт
+
+<Steps>
+  <Step title="Включите политики">
+    Политики — это правила, которые выполняются перед и после каждого вызова инструмента агентом. Они перехватывают деструктивные команды, утечки секретов и другие сбои до того, как они нанесут ущерб.
+
+    ```bash
+    shieldagent policies --install
+    ```
+
+    Эта команда записывает записи хуков в установленные CLI агентов (Claude Code's `~/.claude/settings.json`, OpenAI Codex's `~/.codex/hooks.json`, GitHub Copilot CLI's `~/.copilot/hooks/shieldagent.json`, Cursor Agent's `~/.cursor/hooks.json`, OpenCode's generated plugin shim at `~/.config/opencode/plugins/shieldagent.mjs` plus a registration entry in `~/.config/opencode/opencode.json`'s `plugin` array, Pi's `~/.pi/agent/settings.json`, Gemini CLI's `~/.gemini/settings.json`, или Hermes's `~/.hermes/config.yaml`). Если присутствует несколько, вам будет предложено выбрать; передайте `--cli claude codex copilot cursor opencode pi gemini hermes` (любое подмножество), чтобы пропустить запрос.
+
+    GitHub Copilot CLI, Cursor Agent, OpenCode, Pi и Gemini CLI поддерживаются в режиме **бета** — установите с помощью `--cli copilot`, `--cli cursor`, `--cli opencode`, `--cli pi` или `--cli gemini`. Hermes (hermes-agent, шлюз Slack/Telegram) устанавливается в область пользователя с помощью `--cli hermes` и также является источником автономного аудита.
+
+    ```bash
+    shieldagent policies --install --scope project
+    shieldagent policies --install --cli codex --scope project
+    shieldagent policies --install --cli copilot --scope project
+    shieldagent policies --install --cli cursor --scope project
+    shieldagent policies --install --cli opencode --scope project
+    shieldagent policies --install --cli pi --scope project
+    shieldagent policies --install --cli gemini --scope project
+    shieldagent policies --install --cli hermes --scope user
+    shieldagent policies --install block-sudo block-rm-rf sanitize-api-keys
+    ```
+  </Step>
+  <Step title="Проверка">
+    ```bash
+    shieldagent policies
+    ```
+
+    Показывает все политики, включены ли они и все настроенные параметры.
+  </Step>
+  <Step title="Запустите панель управления">
+    ```bash
+    shieldagent
+    ```
+
+    Открывает локальную панель управления на `http://localhost:8020`, где вы можете просматривать сессии, инспектировать вызовы инструментов и управлять политиками.
+  </Step>
+  <Step title="Запустите своего агента">
+    Запустите Claude Code как обычно. Если агент попытается что-то рискованное, shieldagent автоматически это перехватит. Оставьте его работать без присмотра и просмотрите результаты на панели управления.
+  </Step>
+</Steps>
+
+---
+
+## Как работают политики
+
+Каждый раз, когда агент запускает инструмент, Claude Code вызывает shieldagent как подпроцесс:
+
+```text
+Claude Code  →  shieldagent --hook PreToolUse  →  читает JSON из stdin
+                                                 оценивает политики
+                                                 записывает решение в stdout
+```
+
+Каждая политика возвращает одно из трёх решений:
+
+- **allow** — агент работает нормально
+- **deny** — действие блокируется, агенту сообщается причина
+- **instruct** — в запрос агента добавляется дополнительный контекст
+
+<Note>
+Политики выполняются в вашем локальном процессе. Ничего не отправляется на удалённый сервис.
+</Note>
+
+---
+
+## Установите командные политики с использованием соглашения о политиках
+
+Самый быстрый способ установить стандарты качества в вашей команде — это соглашение `.shieldagent/policies/`. Просто добавьте файлы политик в эту директорию, и они будут загружены автоматически — без флагов, без изменения конфигурации, без команд установки.
+
+<Steps>
+  <Step title="Создайте директорию политик">
+    ```bash
+    mkdir -p .shieldagent/policies
+    ```
+  </Step>
+  <Step title="Добавьте файлы политик">
+    Скопируйте примеры-шаблоны или напишите свои собственные:
+
+    ```bash
+    cp node_modules/shieldagent/examples/convention-policies/*.mjs .shieldagent/policies/
+    ```
+
+    Или создайте новый:
+
+    ```js
+    // .shieldagent/policies/team-policies.mjs
+    import { customPolicies, allow, deny, instruct } from "shieldagent";
+
+    customPolicies.add({
+      name: "test-before-commit",
+      match: { events: ["PreToolUse"] },
+      fn: async (ctx) => {
+        if (ctx.toolName !== "Bash") return allow();
+        if (/git\s+commit/.test(ctx.toolInput?.command ?? "")) {
+          return instruct("Run tests before committing.");
+        }
+        return allow();
+      },
+    });
+    ```
+  </Step>
+  <Step title="Зафиксируйте в git">
+    ```bash
+    git add .shieldagent/policies/
+    git commit -m "Add team quality policies"
+    ```
+
+    Каждый член команды, у которого установлен shieldagent, автоматически получит эти политики. Не требуется настройка для каждого разработчика.
+  </Step>
+</Steps>
+
+<Tip>
+Зафиксируйте `.shieldagent/policies/` в вашем репозитории, чтобы вся команда следовала одним и тем же стандартам. По мере того, как ваша команда обнаруживает новые способы сбоев, добавляйте политики и публикуйте их — все получат обновление при следующем `git pull`. Со временем эти политики становятся живым стандартом качества, который постоянно улучшается.
+</Tip>
+
+---
+
+## Хранение данных
+
+Вся конфигурация и логи остаются на вашем компьютере:
+
+| Путь | Что здесь хранится |
+|------|---|
+| `~/.shieldagent/policies-config.json` | Глобальная конфигурация политик |
+| `~/.shieldagent/hook-activity.jsonl` | История выполнения хуков |
+| `~/.shieldagent/hook.log` | Лог отладки для ошибок пользовательских хуков |
+| `.shieldagent/policies-config.json` | Конфигурация для конкретного проекта (зафиксирована в git) |
+| `.shieldagent/policies-config.local.json` | Личные переопределения (в .gitignore) |
+
+---
+
+## Удаление
+
+```bash
+shieldagent policies --uninstall
+```
+
+Удаляет записи хуков из `~/.claude/settings.json`. Файлы конфигурации в `~/.shieldagent/` сохраняются.
+
+---
+
+## Следующие шаги
+
+<CardGroup cols={2}>
+
+<Card title="Конфигурация" icon="gear" href="/ru/configuration">
+  Области действия и формат файла конфигурации
+</Card>
+
+<Card title="Встроенные политики" icon="shield" href="/ru/built-in-policies">
+  Все 26 политик с параметрами
+</Card>
+
+<Card title="Пользовательские политики" icon="code" href="/ru/custom-policies">
+  Напишите свои политики на JavaScript
+</Card>
+
+<Card title="Монитор агента" icon="chart-line" href="/ru/dashboard">
+  Мониторьте сессии и проверяйте активность политик
+</Card>
+
+</CardGroup>

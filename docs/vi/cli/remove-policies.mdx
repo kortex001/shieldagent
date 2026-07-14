@@ -1,0 +1,43 @@
+---
+title: Gỡ cài đặt chính sách
+description: "Xoá các mục hook từ cài đặt Claude Code"
+---
+
+```bash
+shieldagent policies --uninstall [policy-names...] [options]
+```
+
+Xoá các mục hook của shieldagent từ `settings.json` của Claude Code.
+
+Bí danh: `shieldagent p -u`
+
+## Các tùy chọn
+
+| Cờ | Mô tả |
+|------|-------------|
+| `--scope user` | Xoá từ cài đặt toàn cục (mặc định) |
+| `--scope project` | Xoá từ cài đặt dự án |
+| `--scope local` | Xoá từ cài đặt cục bộ |
+| `--scope all` | Xoá từ tất cả các phạm vi cùng một lúc |
+| `--custom` / `-c` | Xoá `customPoliciesPath` khỏi cấu hình |
+
+## Hành vi
+
+- **Không có tên chính sách** - xoá tất cả các mục hook của shieldagent khỏi tệp cài đặt
+- **Tên cụ thể** - vô hiệu hoá những chính sách đó nhưng giữ lại các hook đã cài đặt
+
+## Ví dụ
+
+```bash
+# Remove all hooks globally
+shieldagent policies --uninstall
+
+# Disable a specific policy (keeps hooks installed)
+shieldagent policies --uninstall block-sudo
+
+# Remove hooks from every scope
+shieldagent policies --uninstall --scope all
+
+# Clear custom policies path
+shieldagent policies --uninstall --custom
+```

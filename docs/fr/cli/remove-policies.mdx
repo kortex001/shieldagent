@@ -1,0 +1,43 @@
+---
+title: Désinstaller les politiques
+description: "Supprimer les entrées de hook des paramètres de Claude Code"
+---
+
+```bash
+shieldagent policies --uninstall [policy-names...] [options]
+```
+
+Supprime les entrées de hook shieldagent du `settings.json` de Claude Code.
+
+Alias : `shieldagent p -u`
+
+## Options
+
+| Indicateur | Description |
+|------------|-------------|
+| `--scope user` | Supprimer des paramètres globaux (par défaut) |
+| `--scope project` | Supprimer des paramètres du projet |
+| `--scope local` | Supprimer des paramètres locaux |
+| `--scope all` | Supprimer de toutes les portées à la fois |
+| `--custom` / `-c` | Effacer le `customPoliciesPath` de la configuration |
+
+## Comportement
+
+- **Sans nom de politique** — supprime toutes les entrées de hook shieldagent du fichier de paramètres
+- **Avec des noms spécifiques** — désactive ces politiques mais conserve les hooks installés
+
+## Exemples
+
+```bash
+# Supprimer tous les hooks globalement
+shieldagent policies --uninstall
+
+# Désactiver une politique spécifique (conserve les hooks installés)
+shieldagent policies --uninstall block-sudo
+
+# Supprimer les hooks de toutes les portées
+shieldagent policies --uninstall --scope all
+
+# Effacer le chemin des politiques personnalisées
+shieldagent policies --uninstall --custom
+```

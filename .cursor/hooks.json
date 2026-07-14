@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "command": "bun bin/shieldagent.mjs --hook sessionStart --cli cursor",
+        "timeout": 60
+      }
+    ],
+    "sessionEnd": [
+      {
+        "type": "command",
+        "command": "bun bin/shieldagent.mjs --hook sessionEnd --cli cursor",
+        "timeout": 60
+      }
+    ],
+    "beforeSubmitPrompt": [
+      {
+        "type": "command",
+        "command": "bun bin/shieldagent.mjs --hook beforeSubmitPrompt --cli cursor",
+        "timeout": 60
+      }
+    ],
+    "preToolUse": [
+      {
+        "type": "command",
+        "command": "bun bin/shieldagent.mjs --hook preToolUse --cli cursor",
+        "timeout": 60
+      }
+    ],
+    "postToolUse": [
+      {
+        "type": "command",
+        "command": "bun bin/shieldagent.mjs --hook postToolUse --cli cursor",
+        "timeout": 60
+      }
+    ],
+    "stop": [
+      {
+        "type": "command",
+        "command": "bun bin/shieldagent.mjs --hook stop --cli cursor",
+        "timeout": 60
+      }
+    ]
+  }
+}

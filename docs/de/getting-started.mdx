@@ -1,0 +1,195 @@
+---
+title: Erste Schritte
+description: "Installiere shieldagent, aktiviere Richtlinien und lass deine Agenten zuverlässig arbeiten"
+icon: rocket
+---
+
+## Voraussetzungen
+
+- **Node.js** >= 20.9.0
+- **Bun** >= 1.3.0 (optional – nur zum Kompilieren aus dem Quellcode erforderlich)
+
+---
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install -g shieldagent
+```
+
+```bash bun
+bun add -g shieldagent
+```
+
+</CodeGroup>
+
+---
+
+## Schnellstart
+
+<Steps>
+  <Step title="Richtlinien aktivieren">
+    Richtlinien sind Regeln, die vor und nach jedem Agenten-Tool-Aufruf ausgeführt werden. Sie erkennen destruktive Befehle, den Abfluss von Geheimnissen und andere Fehlerquellen, bevor sie Schaden anrichten können.
+
+    ```bash
+    shieldagent policies --install
+    ```
+
+    Damit werden Hook-Einträge in die installierten Agenten-CLIs geschrieben (Claude Codes `~/.claude/settings.json`, OpenAI Codex' `~/.codex/hooks.json`, GitHub Copilot CLIs `~/.copilot/hooks/shieldagent.json`, Cursor Agents `~/.cursor/hooks.json`, OpenCodes generiertem Plugin-Shim unter `~/.config/opencode/plugins/shieldagent.mjs` sowie einem Registrierungseintrag im `plugin`-Array von `~/.config/opencode/opencode.json`, Pis `~/.pi/agent/settings.json`, Gemini CLIs `~/.gemini/settings.json` oder Hermes' `~/.hermes/config.yaml`). Sind mehrere installiert, wirst du zur Auswahl aufgefordert; übergib `--cli claude codex copilot cursor opencode pi gemini hermes` (beliebige Teilmenge), um die Abfrage zu überspringen.
+
+    Unterstützung für GitHub Copilot CLI, Cursor Agent, OpenCode, Pi und Gemini CLI ist **Beta** – Installation mit `--cli copilot`, `--cli cursor`, `--cli opencode`, `--cli pi` oder `--cli gemini`. Hermes (hermes-agent, ein Slack/Telegram-Gateway) wird im Benutzerbereich mit `--cli hermes` installiert und ist **ebenfalls** eine Offline-Auditquelle.
+
+    ```bash
+    shieldagent policies --install --scope project
+    shieldagent policies --install --cli codex --scope project
+    shieldagent policies --install --cli copilot --scope project
+    shieldagent policies --install --cli cursor --scope project
+    shieldagent policies --install --cli opencode --scope project
+    shieldagent policies --install --cli pi --scope project
+    shieldagent policies --install --cli gemini --scope project
+    shieldagent policies --install --cli hermes --scope user
+    shieldagent policies --install block-sudo block-rm-rf sanitize-api-keys
+    ```
+  </Step>
+  <Step title="Überprüfen">
+    ```bash
+    shieldagent policies
+    ```
+
+    Zeigt alle Richtlinien, ihren Aktivierungsstatus und konfigurierte Parameter an.
+  </Step>
+  <Step title="Dashboard öffnen">
+    ```bash
+    shieldagent
+    ```
+
+    Öffnet ein lokales Dashboard unter `http://localhost:8020`, in dem du Sitzungen durchsuchen, Tool-Aufrufe einsehen und Richtlinien verwalten kannst.
+  </Step>
+  <Step title="Agenten starten">
+    Starte Claude Code wie gewohnt. Versucht der Agent etwas Riskantes, greift shieldagent automatisch ein. Lass ihn unbeaufsichtigt laufen und prüfe anschließend im Dashboard, was passiert ist.
+  </Step>
+</Steps>
+
+---
+
+## So funktionieren Richtlinien
+
+Jedes Mal, wenn ein Agent ein Tool ausführt, ruft Claude Code shieldagent als Subprozess auf:
+
+```text
+Claude Code  →  shieldagent --hook PreToolUse  →  reads stdin JSON
+                                                 evaluates policies
+                                                 writes decision to stdout
+```
+
+Jede Richtlinie gibt eine von drei Entscheidungen zurück:
+
+- **allow** – der Agent fährt normal fort
+- **deny** – die Aktion wird blockiert, der Agent erfährt den Grund
+- **instruct** – dem Prompt des Agenten wird zusätzlicher Kontext hinzugefügt
+
+<Note>
+Richtlinien laufen in deinem lokalen Prozess. Es werden keine Daten an einen externen Dienst gesendet.
+</Note>
+
+---
+
+## Team-Richtlinien mit konventionsbasierten Richtlinien einrichten
+
+Der schnellste Weg, einheitliche Qualitätsstandards im Team einzuführen, ist die `.shieldagent/policies/`-Konvention. Lege Richtliniendateien in dieses Verzeichnis und sie werden automatisch geladen – keine Flags, keine Konfigurationsänderungen, keine Installationsbefehle.
+
+<Steps>
+  <Step title="Richtlinienverzeichnis erstellen">
+    ```bash
+    mkdir -p .shieldagent/policies
+    ```
+  </Step>
+  <Step title="Richtliniendateien hinzufügen">
+    Kopiere die Beispieldateien oder schreibe eigene:
+
+    ```bash
+    cp node_modules/shieldagent/examples/convention-policies/*.mjs .shieldagent/policies/
+    ```
+
+    Oder erstelle eine neue:
+
+    ```js
+    // .shieldagent/policies/team-policies.mjs
+    import { customPolicies, allow, deny, instruct } from "shieldagent";
+
+    customPolicies.add({
+      name: "test-before-commit",
+      match: { events: ["PreToolUse"] },
+      fn: async (ctx) => {
+        if (ctx.toolName !== "Bash") return allow();
+        if (/git\s+commit/.test(ctx.toolInput?.command ?? "")) {
+          return instruct("Run tests before committing.");
+        }
+        return allow();
+      },
+    });
+    ```
+  </Step>
+  <Step title="In Git einchecken">
+    ```bash
+    git add .shieldagent/policies/
+    git commit -m "Add team quality policies"
+    ```
+
+    Alle Teammitglieder, die shieldagent installiert haben, erhalten diese Richtlinien automatisch. Kein individuelles Setup erforderlich.
+  </Step>
+</Steps>
+
+<Tip>
+Checke `.shieldagent/policies/` in dein Repository ein, damit das gesamte Team dieselben Standards verwendet. Wenn neue Fehlerquellen entdeckt werden, füge Richtlinien hinzu und pushe sie – alle erhalten das Update beim nächsten `git pull`. Im Laufe der Zeit werden diese Richtlinien zu einem lebendigen Qualitätsstandard, der sich kontinuierlich verbessert.
+</Tip>
+
+---
+
+## Datenspeicherung
+
+Alle Konfigurationen und Protokolle verbleiben auf deinem Rechner:
+
+| Pfad | Inhalt |
+|------|--------|
+| `~/.shieldagent/policies-config.json` | Globale Richtlinienkonfiguration |
+| `~/.shieldagent/hook-activity.jsonl` | Hook-Ausführungsverlauf |
+| `~/.shieldagent/hook.log` | Debug-Protokoll für benutzerdefinierte Hook-Fehler |
+| `.shieldagent/policies-config.json` | Projektbezogene Konfiguration (eingecheckt) |
+| `.shieldagent/policies-config.local.json` | Persönliche Überschreibungen (per gitignore ausgeschlossen) |
+
+---
+
+## Deinstallation
+
+```bash
+shieldagent policies --uninstall
+```
+
+Entfernt Hook-Einträge aus `~/.claude/settings.json`. Konfigurationsdateien in `~/.shieldagent/` bleiben erhalten.
+
+---
+
+## Nächste Schritte
+
+<CardGroup cols={2}>
+
+<Card title="Konfiguration" icon="gear" href="/de/configuration">
+  Geltungsbereiche und Konfigurationsdateiformat
+</Card>
+
+<Card title="Integrierte Richtlinien" icon="shield" href="/de/built-in-policies">
+  Alle 26 Richtlinien mit Parametern
+</Card>
+
+<Card title="Benutzerdefinierte Richtlinien" icon="code" href="/de/custom-policies">
+  Schreibe eigene Richtlinien in JavaScript
+</Card>
+
+<Card title="Agenten-Monitor" icon="chart-line" href="/de/dashboard">
+  Sitzungen überwachen und Richtlinienaktivitäten einsehen
+</Card>
+
+</CardGroup>

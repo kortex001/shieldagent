@@ -1,0 +1,43 @@
+---
+title: Uninstall policies
+description: "Remove hook entries from Claude Code's settings"
+---
+
+```bash
+shieldagent policies --uninstall [policy-names...] [options]
+```
+
+Removes shieldagent hook entries from Claude Code's `settings.json`.
+
+Aliases: `shieldagent p -u`
+
+## Options
+
+| Flag | Description |
+|------|-------------|
+| `--scope user` | Remove from global settings (default) |
+| `--scope project` | Remove from project settings |
+| `--scope local` | Remove from local settings |
+| `--scope all` | Remove from all scopes at once |
+| `--custom` / `-c` | Clear the `customPoliciesPath` from config |
+
+## Behavior
+
+- **No policy names** - removes all shieldagent hook entries from the settings file
+- **Specific names** - disables those policies but keeps hooks installed
+
+## Examples
+
+```bash
+# Remove all hooks globally
+shieldagent policies --uninstall
+
+# Disable a specific policy (keeps hooks installed)
+shieldagent policies --uninstall block-sudo
+
+# Remove hooks from every scope
+shieldagent policies --uninstall --scope all
+
+# Clear custom policies path
+shieldagent policies --uninstall --custom
+```

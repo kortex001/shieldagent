@@ -1,0 +1,195 @@
+---
+title: Getting started
+description: "Install shieldagent, enable policies, and let your agents run reliably"
+icon: rocket
+---
+
+## Requirements
+
+- **Node.js** >= 20.9.0
+- **Bun** >= 1.3.0 (optional - only needed for building from source)
+
+---
+
+## Installation
+
+<CodeGroup>
+
+```bash npm
+npm install -g shieldagent
+```
+
+```bash bun
+bun add -g shieldagent
+```
+
+</CodeGroup>
+
+---
+
+## Quick start
+
+<Steps>
+  <Step title="Enable policies">
+    Policies are rules that run before and after every agent tool call. They catch destructive commands, secret leakage, and other failure modes before they cause damage.
+
+    ```bash
+    shieldagent policies --install
+    ```
+
+    This writes hook entries into your installed agent CLIs (Claude Code's `~/.claude/settings.json`, OpenAI Codex's `~/.codex/hooks.json`, GitHub Copilot CLI's `~/.copilot/hooks/shieldagent.json`, Cursor Agent's `~/.cursor/hooks.json`, OpenCode's generated plugin shim at `~/.config/opencode/plugins/shieldagent.mjs` plus a registration entry in `~/.config/opencode/opencode.json`'s `plugin` array, Pi's `~/.pi/agent/settings.json`, Gemini CLI's `~/.gemini/settings.json`, or Hermes's `~/.hermes/config.yaml`). When more than one is present you'll be prompted; pass `--cli claude codex copilot cursor opencode pi gemini hermes` (any subset) to skip the prompt.
+
+    GitHub Copilot CLI, Cursor Agent, OpenCode, Pi, and Gemini CLI support are **beta** — install with `--cli copilot`, `--cli cursor`, `--cli opencode`, `--cli pi`, or `--cli gemini`. Hermes (hermes-agent, a Slack/Telegram gateway) installs user-scope with `--cli hermes` and is **also** an offline audit source.
+
+    ```bash
+    shieldagent policies --install --scope project
+    shieldagent policies --install --cli codex --scope project
+    shieldagent policies --install --cli copilot --scope project
+    shieldagent policies --install --cli cursor --scope project
+    shieldagent policies --install --cli opencode --scope project
+    shieldagent policies --install --cli pi --scope project
+    shieldagent policies --install --cli gemini --scope project
+    shieldagent policies --install --cli hermes --scope user
+    shieldagent policies --install block-sudo block-rm-rf sanitize-api-keys
+    ```
+  </Step>
+  <Step title="Verify">
+    ```bash
+    shieldagent policies
+    ```
+
+    Shows every policy, whether it's enabled, and any configured parameters.
+  </Step>
+  <Step title="Launch the dashboard">
+    ```bash
+    shieldagent
+    ```
+
+    Opens a local dashboard at `http://localhost:8020` where you can browse sessions, inspect tool calls, and manage policies.
+  </Step>
+  <Step title="Run your agent">
+    Start Claude Code as usual. If the agent tries something risky, shieldagent intercepts it automatically. Leave it running unattended and review what happened in the dashboard.
+  </Step>
+</Steps>
+
+---
+
+## How policies work
+
+Every time an agent runs a tool, Claude Code calls shieldagent as a subprocess:
+
+```text
+Claude Code  →  shieldagent --hook PreToolUse  →  reads stdin JSON
+                                                 evaluates policies
+                                                 writes decision to stdout
+```
+
+Each policy returns one of three decisions:
+
+- **allow** - the agent proceeds normally
+- **deny** - the action is blocked, the agent is told why
+- **instruct** - extra context is added to the agent's prompt
+
+<Note>
+Policies run in your local process. Nothing is sent to a remote service.
+</Note>
+
+---
+
+## Set up team policies with convention-based policies
+
+The fastest way to establish quality standards across your team is the `.shieldagent/policies/` convention. Drop policy files into this directory and they're loaded automatically — no flags, no config changes, no install commands.
+
+<Steps>
+  <Step title="Create the policies directory">
+    ```bash
+    mkdir -p .shieldagent/policies
+    ```
+  </Step>
+  <Step title="Add policy files">
+    Copy the starter examples or write your own:
+
+    ```bash
+    cp node_modules/shieldagent/examples/convention-policies/*.mjs .shieldagent/policies/
+    ```
+
+    Or create a new one:
+
+    ```js
+    // .shieldagent/policies/team-policies.mjs
+    import { customPolicies, allow, deny, instruct } from "shieldagent";
+
+    customPolicies.add({
+      name: "test-before-commit",
+      match: { events: ["PreToolUse"] },
+      fn: async (ctx) => {
+        if (ctx.toolName !== "Bash") return allow();
+        if (/git\s+commit/.test(ctx.toolInput?.command ?? "")) {
+          return instruct("Run tests before committing.");
+        }
+        return allow();
+      },
+    });
+    ```
+  </Step>
+  <Step title="Commit to git">
+    ```bash
+    git add .shieldagent/policies/
+    git commit -m "Add team quality policies"
+    ```
+
+    Every team member who has shieldagent installed picks up these policies automatically. No per-developer setup needed.
+  </Step>
+</Steps>
+
+<Tip>
+Commit `.shieldagent/policies/` to your repo so the whole team shares the same standards. As your team discovers new failure modes, add policies and push — everyone gets the update on their next `git pull`. Over time these policies become a living quality standard that keeps improving.
+</Tip>
+
+---
+
+## Data storage
+
+All configuration and logs stay on your machine:
+
+| Path | What it stores |
+|------|----------------|
+| `~/.shieldagent/policies-config.json` | Global policy config |
+| `~/.shieldagent/hook-activity.jsonl` | Hook execution history |
+| `~/.shieldagent/hook.log` | Debug log for custom hook errors |
+| `.shieldagent/policies-config.json` | Per-project config (committed) |
+| `.shieldagent/policies-config.local.json` | Personal overrides (gitignored) |
+
+---
+
+## Uninstalling
+
+```bash
+shieldagent policies --uninstall
+```
+
+Removes hook entries from `~/.claude/settings.json`. Config files in `~/.shieldagent/` are kept.
+
+---
+
+## Next steps
+
+<CardGroup cols={2}>
+
+<Card title="Configuration" icon="gear" href="/configuration">
+  Scopes and config file format
+</Card>
+
+<Card title="Built-in policies" icon="shield" href="/built-in-policies">
+  All 26 policies with parameters
+</Card>
+
+<Card title="Custom policies" icon="code" href="/custom-policies">
+  Write your own policies in JavaScript
+</Card>
+
+<Card title="Agent monitor" icon="chart-line" href="/dashboard">
+  Monitor sessions and review policy activity
+</Card>
+
+</CardGroup>

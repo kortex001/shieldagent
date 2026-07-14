@@ -1,0 +1,47 @@
+---
+title: Umgebungsvariablen
+description: "Das Verhalten von shieldagent mit Umgebungsvariablen konfigurieren"
+---
+
+## Dashboard
+
+| Variable | Beschreibung |
+|----------|-------------|
+| `PORT` | Dashboard-Port (Standard: `8020`) |
+| `CLAUDE_PROJECTS_PATH` | Überschreibt den Pfad, unter dem Claude Code-Projektordner gesucht werden |
+| `SHIELDAGENT_DISABLE_PAGES=policies,projects` | Kommagetrennte Liste von Dashboard-Seiten, die ausgeblendet werden sollen |
+| `SHIELDAGENT_ALLOWED_DEV_ORIGINS` | Hosts/IPs, die auf Entwicklungsressourcen zugreifen dürfen. Entspricht `--allowed-origins`. |
+
+## Protokollierung
+
+| Variable | Beschreibung |
+|----------|-------------|
+| `SHIELDAGENT_LOG_LEVEL=info\|warn\|error` | Server-Protokollierungsstufe (Standard: `warn`) |
+| `SHIELDAGENT_HOOK_LOG_FILE` | Benutzerdefinierter Pfad zur Hook-Protokolldatei oder `true` für den Standard (`~/.shieldagent/logs/hooks.log`) |
+
+## Telemetrie
+
+| Variable | Beschreibung |
+|----------|-------------|
+| `SHIELDAGENT_TELEMETRY_DISABLED=1` | Anonyme Nutzungstelemetrie deaktivieren |
+
+## Authentifizierung
+
+| Variable | Beschreibung |
+|----------|-------------|
+| `SHIELDAGENT_API_URL` | Überschreibt die Basis-URL des API-Servers, die von `shieldagent auth` und dem Dashboard-Authentifizierungsdialog verwendet wird. Standardmäßig `https://api.shieldagent.dev`; auf `http://localhost:8080` (oder einen anderen Wert) setzen, wenn ein lokaler API-Server verwendet wird. |
+| `SHIELDAGENT_AUTH_DIR` | Überschreibt den Speicherort von `auth.json` (Standard: `~/.shieldagent`). Hauptsächlich für isolierte Tests nützlich. |
+
+## Erststart-Eingabeaufforderung
+
+| Variable | Beschreibung |
+|----------|-------------|
+| `SHIELDAGENT_NO_FIRST_RUN=1` | Überspringt die Eingabeaufforderung, die beim ersten einfachen `shieldagent`-Aufruf die Installation von Richtlinien anbietet |
+
+## LLM (für die Richtlinienauswertung)
+
+| Variable | Beschreibung |
+|----------|-------------|
+| `SHIELDAGENT_LLM_BASE_URL` | LLM-API-Endpunkt (Standard: `https://api.openai.com/v1`) |
+| `SHIELDAGENT_LLM_API_KEY` | API-Schlüssel für LLM-gestützte Richtlinien |
+| `SHIELDAGENT_LLM_MODEL` | Modellname (Standard: `gpt-4o-mini`) |

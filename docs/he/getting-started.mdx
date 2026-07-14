@@ -1,0 +1,195 @@
+---
+title: תחילת עבודה
+description: "התקן את shieldagent, הפעל מדיניות, והנח לסוכניםשלך לפעול בצורה אמינה"
+icon: rocket
+---
+
+## דרישות
+
+- **Node.js** >= 20.9.0
+- **Bun** >= 1.3.0 (אופציונלי - נדרש רק לבנייה מקוד מקור)
+
+---
+
+## התקנה
+
+<CodeGroup>
+
+```bash npm
+npm install -g shieldagent
+```
+
+```bash bun
+bun add -g shieldagent
+```
+
+</CodeGroup>
+
+---
+
+## התחלה מהירה
+
+<Steps>
+  <Step title="הפעל מדיניות">
+    מדיניות הן כללים שרצים לפני ואחרי כל קריאה לכלי סוכן. הם תופסים פקודות הורסות, דליפת סודות וטעויות אחרות לפני שהם גורמים לנזק.
+
+    ```bash
+    shieldagent policies --install
+    ```
+
+    זה כותב ערכי hook ל-CLI של סוכנים מותקנים (Claude Code של `~/.claude/settings.json`, OpenAI Codex של `~/.codex/hooks.json`, GitHub Copilot CLI של `~/.copilot/hooks/shieldagent.json`, Cursor Agent של `~/.cursor/hooks.json`, OpenCode של plugin shim שנוצר ב-`~/.config/opencode/plugins/shieldagent.mjs` בתוספת ערך רישום במערך `plugin` של `~/.config/opencode/opencode.json`, Pi של `~/.pi/agent/settings.json`, Gemini CLI של `~/.gemini/settings.json`, או Hermes של `~/.hermes/config.yaml`). כאשר יותר מאחד קיים תתבקע לבחור; העבר `--cli claude codex copilot cursor opencode pi gemini hermes` (כל קבוצה משנית) כדי לדלג על ההודעה.
+
+    תמיכה ב-GitHub Copilot CLI, Cursor Agent, OpenCode, Pi ו-Gemini CLI היא **בטא** — התקן עם `--cli copilot`, `--cli cursor`, `--cli opencode`, `--cli pi`, או `--cli gemini`. Hermes (hermes-agent, שער Slack/Telegram) מותקן בטווח משתמש עם `--cli hermes` והוא **גם** מקור ביקורת לא מקוון.
+
+    ```bash
+    shieldagent policies --install --scope project
+    shieldagent policies --install --cli codex --scope project
+    shieldagent policies --install --cli copilot --scope project
+    shieldagent policies --install --cli cursor --scope project
+    shieldagent policies --install --cli opencode --scope project
+    shieldagent policies --install --cli pi --scope project
+    shieldagent policies --install --cli gemini --scope project
+    shieldagent policies --install --cli hermes --scope user
+    shieldagent policies --install block-sudo block-rm-rf sanitize-api-keys
+    ```
+  </Step>
+  <Step title="אימות">
+    ```bash
+    shieldagent policies
+    ```
+
+    מציג כל מדיניות, האם היא מופעלת וכל פרמטרים שהוגדרו.
+  </Step>
+  <Step title="הפעל את לוח הבקרה">
+    ```bash
+    shieldagent
+    ```
+
+    פותח לוח בקרה מקומי ב-`http://localhost:8020` שבו אתה יכול לדפדף בהפעלות, לבדוק קריאות כלים ולנהל מדיניות.
+  </Step>
+  <Step title="הפעל את הסוכן שלך">
+    הפעל את Claude Code כרגיל. אם הסוכן מנסה משהו מסוכן, shieldagent יחתוך אותו באופן אוטומטי. השאר את זה רץ ללא השגחה וסקור מה קרה בלוח הבקרה.
+  </Step>
+</Steps>
+
+---
+
+## איך מדיניות עובדת
+
+בכל פעם שסוכן מפעיל כלי, Claude Code קורא ל-shieldagent כתהליך משנה:
+
+```text
+Claude Code  →  shieldagent --hook PreToolUse  →  קורא JSON מ-stdin
+                                                  מעריך מדיניות
+                                                  כותב החלטה ל-stdout
+```
+
+כל מדיניות מחזירה אחת משלוש החלטות:
+
+- **allow** - הסוכן ממשיך כרגיל
+- **deny** - הפעולה נחסמת, לסוכן מובא הסבר
+- **instruct** - הקשר נוסף נוסף להנמקת הסוכן
+
+<Note>
+מדיניות רצה בתהליך המקומי שלך. שום דבר לא נשלח לשירות מרחוק.
+</Note>
+
+---
+
+## הגדר מדיניות של צוות עם מדיניות מבוססות קונבנציה
+
+הדרך המהירה ביותר לכונן תקנים איכות על פני הצוות שלך היא קונבנציית `.shieldagent/policies/`. זרוק קובצי מדיניות לתיקייה זו והם נטענים באופן אוטומטי - ללא דגלים, ללא שינויי תצורה, ללא פקודות התקנה.
+
+<Steps>
+  <Step title="צור את ספריית המדיניות">
+    ```bash
+    mkdir -p .shieldagent/policies
+    ```
+  </Step>
+  <Step title="הוסף קובצי מדיניות">
+    העתק דוגמאות ההתחלה או כתוב את שלך:
+
+    ```bash
+    cp node_modules/shieldagent/examples/convention-policies/*.mjs .shieldagent/policies/
+    ```
+
+    או צור אחד חדש:
+
+    ```js
+    // .shieldagent/policies/team-policies.mjs
+    import { customPolicies, allow, deny, instruct } from "shieldagent";
+
+    customPolicies.add({
+      name: "test-before-commit",
+      match: { events: ["PreToolUse"] },
+      fn: async (ctx) => {
+        if (ctx.toolName !== "Bash") return allow();
+        if (/git\s+commit/.test(ctx.toolInput?.command ?? "")) {
+          return instruct("הרץ בדיקות לפני ביצוע commit.");
+        }
+        return allow();
+      },
+    });
+    ```
+  </Step>
+  <Step title="בצע commit ל-git">
+    ```bash
+    git add .shieldagent/policies/
+    git commit -m "הוסף מדיניות איכות של צוות"
+    ```
+
+    כל חבר בצוות שיש לו shieldagent מותקן יקבל את המדיניות הללו באופן אוטומטי. אין צורך בהגדרה לכל מפתח.
+  </Step>
+</Steps>
+
+<Tip>
+בצע commit ל-`.shieldagent/policies/` למאגר שלך כדי שהצוות כולו יחלוק את אותם התקנים. כאשר הצוות שלך מגלה אופני כישלון חדשים, הוסף מדיניות ודחוף - כולם מקבלים את העדכון בעל `git pull` הבא שלהם. לאורך זמן מדיניות אלה הופכות לתקן איכות חי המשתפר כל הזמן.
+</Tip>
+
+---
+
+## אחסון נתונים
+
+כל תצורה ו-log נשארים במכונה שלך:
+
+| נתיב | מה זה שומר |
+|------|----------------|
+| `~/.shieldagent/policies-config.json` | תצורת מדיניות גלובלית |
+| `~/.shieldagent/hook-activity.jsonl` | היסטוריית הפעלת hook |
+| `~/.shieldagent/hook.log` | יומן ניפוי באגים לשגיאות hook מותאם אישית |
+| `.shieldagent/policies-config.json` | תצורה לפי פרויקט (מובא) |
+| `.shieldagent/policies-config.local.json` | עדכונים אישיים (gitignored) |
+
+---
+
+## הסרת התקנה
+
+```bash
+shieldagent policies --uninstall
+```
+
+מסיר ערכי hook מ-`~/.claude/settings.json`. קובצי תצורה ב-`~/.shieldagent/` נשמרים.
+
+---
+
+## צעדים הבאים
+
+<CardGroup cols={2}>
+
+<Card title="תצורה" icon="gear" href="/he/configuration">
+  טווחים וקובץ תצורה בפורמט
+</Card>
+
+<Card title="מדיניות מובנית" icon="shield" href="/he/built-in-policies">
+  כל 26 מדיניות עם פרמטרים
+</Card>
+
+<Card title="מדיניות מותאמת אישית" icon="code" href="/he/custom-policies">
+  כתוב את המדיניות שלך ב-JavaScript
+</Card>
+
+<Card title="צג סוכן" icon="chart-line" href="/he/dashboard">
+  עקוב אחר הפעלות וסקור פעילות מדיניות
+</Card>
+
+</CardGroup>

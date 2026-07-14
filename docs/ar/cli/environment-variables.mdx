@@ -1,0 +1,48 @@
+---
+---
+title: متغيرات البيئة
+description: "تكوين سلوك shieldagent باستخدام متغيرات البيئة"
+---
+
+## لوحة التحكم
+
+| المتغير | الوصف |
+|----------|-------------|
+| `PORT` | منفذ لوحة التحكم (الافتراضي: `8020`) |
+| `CLAUDE_PROJECTS_PATH` | تجاوز موقع مجلدات مشاريع Claude Code |
+| `SHIELDAGENT_DISABLE_PAGES=policies,projects` | صفحات لوحة التحكم المراد إخفاؤها مفصولة بفواصل |
+| `SHIELDAGENT_ALLOWED_DEV_ORIGINS` | المضيفون/عناوين IP المسموح لهم بالوصول إلى موارد التطوير. نفس `--allowed-origins`. |
+
+## تسجيل السجلات
+
+| المتغير | الوصف |
+|----------|-------------|
+| `SHIELDAGENT_LOG_LEVEL=info\|warn\|error` | مستوى سجل الخادم (الافتراضي: `warn`) |
+| `SHIELDAGENT_HOOK_LOG_FILE` | مسار ملف سجل hook مخصص، أو `true` للقيمة الافتراضية (`~/.shieldagent/logs/hooks.log`) |
+
+## جمع البيانات
+
+| المتغير | الوصف |
+|----------|-------------|
+| `SHIELDAGENT_TELEMETRY_DISABLED=1` | تعطيل جمع بيانات الاستخدام المجهول |
+
+## المصادقة
+
+| المتغير | الوصف |
+|----------|-------------|
+| `SHIELDAGENT_API_URL` | تجاوز عنوان URL الأساسي لخادم API الذي يستخدمه `shieldagent auth` ومربع حوار مصادقة لوحة التحكم. القيمة الافتراضية `https://api.shieldagent.dev`؛ عيّنها إلى `http://localhost:8080` (أو حيثما يكون) عند تشغيل خادم api محلي. |
+| `SHIELDAGENT_AUTH_DIR` | تجاوز موقع تخزين `auth.json` (الافتراضي: `~/.shieldagent`). مفيد في الغالب للاختبارات المعزولة. |
+
+## طلب التشغيل الأول
+
+| المتغير | الوصف |
+|----------|-------------|
+| `SHIELDAGENT_NO_FIRST_RUN=1` | تخطي الطلب الذي يعرض تثبيت السياسات عند استدعاء `shieldagent` الأول الأساسي |
+
+## LLM (لتقييم السياسات)
+
+| المتغير | الوصف |
+|----------|-------------|
+| `SHIELDAGENT_LLM_BASE_URL` | نقطة نهاية LLM API (الافتراضي: `https://api.openai.com/v1`) |
+| `SHIELDAGENT_LLM_API_KEY` | مفتاح API لسياسات مدعومة بـ LLM |
+| `SHIELDAGENT_LLM_MODEL` | اسم النموذج (الافتراضي: `gpt-4o-mini`) |

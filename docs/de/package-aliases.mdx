@@ -1,0 +1,82 @@
+---
+title: Package-Aliase
+description: "Registrierte Aliase zur Typosquatting-Prävention und wie sie funktionieren"
+icon: copy
+---
+
+## Offizielles Paket
+
+Das kanonische npm-Paket ist **`shieldagent`**:
+
+```bash
+npm install -g shieldagent
+# oder
+bun add -g shieldagent
+```
+
+---
+
+## Warum wir die Aliasnamen besitzen
+
+Typosquatting ist ein verbreiteter Angriff auf die Software-Lieferkette, bei dem ein böswilliger Akteur einen Paketnamen registriert, der sich nur um einen Tastendruck vom Original unterscheidet. Ahnungslose Nutzer, die beim Installationsbefehl einen Tippfehler machen, führen dadurch Code unter der Kontrolle des Angreifers mit vollem Systemzugriff aus – genau die Art von Bedrohung, gegen die ShieldAgent AI entwickelt wurde.
+
+Um diese Angriffsfläche zu beseitigen, **registrieren wir vorbeugend alle gängigen Schreibvarianten und Formatierungsvarianten** von `shieldagent` auf npm. Keiner dieser Namen kann von Dritten registriert werden. Jeder ist ein schlanker Proxy, der das echte `shieldagent`-Paket installiert und an dieses delegiert.
+
+---
+
+## Registrierte Aliase
+
+**Formatierungsvarianten** – verschiedene Schreibweisen von „shieldagent ai":
+
+| Paket | Status |
+|-------|--------|
+| `shieldagent` | ✅ Veröffentlicht |
+| `shieldagent-ai` | ⏳ Ausstehend (npm-Freigabe) |
+| `fail-proof-ai` | ⏳ Ausstehend (npm-Freigabe) |
+| `shieldagent_ai` | ⏳ Ausstehend (npm-Freigabe) |
+| `fail_proof_ai` | ⏳ Ausstehend (npm-Freigabe) |
+| `fail-proofai` | ⏳ Ausstehend (npm-Freigabe) |
+
+**`failprof*`-Tippfehler** – fehlendes „o" in „proof":
+
+| Paket | Status |
+|-------|--------|
+| `failprof` | ✅ Veröffentlicht |
+| `failprof-ai` | ✅ Veröffentlicht |
+| `failprofai` | ⏳ Ausstehend (npm-Freigabe) |
+| `fail-prof-ai` | ⏳ Ausstehend (npm-Freigabe) |
+| `failprof_ai` | ⏳ Ausstehend (npm-Freigabe) |
+
+**`faliproof*`-Tippfehler** – vertauschtes „a" und „i":
+
+| Paket | Status |
+|-------|--------|
+| `faliproof` | ✅ Veröffentlicht |
+| `faliproof-ai` | ✅ Veröffentlicht |
+| `faliproofai` | ⏳ Ausstehend (npm-Freigabe) |
+
+> **Warum ausstehend?** Die Spam-Prävention von npm blockiert Namen, die nach dem Entfernen von Satzzeichen und Ähnlichkeitsprüfungen auf denselben String wie ein bestehendes Paket normalisiert werden. Wir haben den npm-Support kontaktiert, um diese Namen für Anti-Squatting-Zwecke zu reservieren. Sie werden nach Genehmigung freigeschaltet.
+
+Sie können überprüfen, ob ein veröffentlichter Alias uns gehört:
+
+```bash
+npm info shieldagent
+# Suchen Sie nach: "Naved Sheikh" im Feld maintainers
+```
+
+---
+
+## Wie die Aliase funktionieren
+
+Jedes Alias-Paket:
+
+1. Listet `shieldagent` als Abhängigkeit auf – damit wird das echte Paket (einschließlich der `postinstall`-Hook-Einrichtung) bei der Installation ausgeführt
+2. Stellt eine ausführbare Datei bereit, die dem eigenen Namen entspricht (z. B. `failprof-ai`) und alle Argumente an die `shieldagent`-Binärdatei weiterleitet
+
+Der Proxy ist ein zweizeiliges Node-Skript; es enthält keine Logik, keine Netzwerkaufrufe und keine Datenerfassung über das hinaus, was `shieldagent` selbst tut.
+
+---
+
+## Falls Sie einen fehlenden Namen entdecken
+
+Öffnen Sie ein Issue unter [shieldagent/shieldagent](https://github.com/kortex001/shieldagent/issues) und wir registrieren ihn.

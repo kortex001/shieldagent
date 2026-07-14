@@ -1,0 +1,43 @@
+---
+title: İlkeleri Kaldır
+description: "Claude Code ayarlarından hook girişlerini kaldırın"
+---
+
+```bash
+shieldagent policies --uninstall [policy-names...] [options]
+```
+
+shieldagent hook girişlerini Claude Code'un `settings.json` dosyasından kaldırır.
+
+Takma adlar: `shieldagent p -u`
+
+## Seçenekler
+
+| Bayrak | Açıklama |
+|------|-------------|
+| `--scope user` | Genel ayarlardan kaldırın (varsayılan) |
+| `--scope project` | Proje ayarlarından kaldırın |
+| `--scope local` | Yerel ayarlardan kaldırın |
+| `--scope all` | Tüm kapsamlardan aynı anda kaldırın |
+| `--custom` / `-c` | Yapılandırmadan `customPoliciesPath` değerini temizleyin |
+
+## Davranış
+
+- **İlke adı yok** - ayarlar dosyasından tüm shieldagent hook girişlerini kaldırır
+- **Belirli adlar** - bu ilkeleri devre dışı bırakır ancak hook'ları yüklü tutar
+
+## Örnekler
+
+```bash
+# Tüm hook'ları genel olarak kaldırın
+shieldagent policies --uninstall
+
+# Belirli bir ilkeyi devre dışı bırakın (hook'ları yüklü tutar)
+shieldagent policies --uninstall block-sudo
+
+# Her kapsamdan hook'ları kaldırın
+shieldagent policies --uninstall --scope all
+
+# Özel ilkeler yolunu temizleyin
+shieldagent policies --uninstall --custom
+```

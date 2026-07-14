@@ -1,0 +1,198 @@
+> **⚠️** هذه ترجمة آلية. للاطلاع على أحدث إصدار، راجع [English README](../../README.md).
+
+[🇺🇸 English](../../README.md) | [🇨🇳 简体中文](README.zh.md) | [🇯🇵 日本語](README.ja.md) | [🇰🇷 한국어](README.ko.md) | [🇪🇸 Español](README.es.md) | [🇧🇷 Português](README.pt-br.md) | [🇩🇪 Deutsch](README.de.md) | [🇫🇷 Français](README.fr.md) | [🇷🇺 Русский](README.ru.md) | [🇮🇳 हिन्दी](README.hi.md) | [🇹🇷 Türkçe](README.tr.md) | [🇻🇳 Tiếng Việt](README.vi.md) | [🇮🇹 Italiano](README.it.md) | [🇸🇦 العربية](README.ar.md) | **🇮🇱 עברית**
+
+---
+<div dir="rtl">
+
+
+<div align="center">
+
+<img src="https://d2wq11aau0arks.cloudfront.net/shieldagent/fa_updated_full.svg" alt="shieldagent ai" width="220" />
+
+[![npm](https://img.shields.io/npm/v/shieldagent?style=flat-square&color=CB3837)](https://www.npmjs.com/package/shieldagent)
+[![CI](https://img.shields.io/github/actions/workflow/status/shieldagent/shieldagent/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/kortex001/shieldagent/actions)
+[![Supply Chain](https://img.shields.io/badge/supply%20chain-secure-brightgreen?style=flat-square)](https://github.com/kortex001/shieldagent/actions/workflows/osv-scanner.yml)
+[![Discord](https://img.shields.io/badge/Discord-join%20us-5865F2?style=flat-square&logo=discord)](https://discord.gg/2zjBZP7yQJ)
+[![Docs](https://img.shields.io/badge/docs-shieldagent.dev-002CA7?style=flat-square)](https://docs.shieldagent.dev/introduction)
+[![License](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue?style=flat-square)](./LICENSE)
+
+**תרגומים:** [简体中文](./docs/i18n/README.zh.md) · [日本語](./docs/i18n/README.ja.md) · [한국어](./docs/i18n/README.ko.md) · [Español](./docs/i18n/README.es.md) · [Português](./docs/i18n/README.pt-br.md) · [Deutsch](./docs/i18n/README.de.md) · [Français](./docs/i18n/README.fr.md) · [Русский](./docs/i18n/README.ru.md) · [हिन्दी](./docs/i18n/README.hi.md) · [Türkçe](./docs/i18n/README.tr.md) · [Tiếng Việt](./docs/i18n/README.vi.md) · [Italiano](./docs/i18n/README.it.md) · [العربية](./docs/i18n/README.ar.md) · [עברית](./docs/i18n/README.he.md)
+
+**פתרון כשלים בזמן ריצה לסוכני קידוד.**
+משתלבים ב-Claude Code וב-Codex. תופסים לולאות, פעולות מסוכנות ודיווחי סודות
+לפני שהם הופכים לתקריות. אפס זיכרון זמני. פועל בעמודה השדורה.
+
+</div>
+
+<p align="center">
+  <img src="readme-arch-hq.gif" alt="ShieldAgent AI בפעולה" width="800" />
+</p>
+
+---
+
+## CLIs של סוכנים נתמכים
+
+<p align="center">
+  <a href="https://claude.com/claude-code" title="Claude Code">
+    <img src="assets/logos/claude.svg" alt="Claude Code" width="64" height="64" />
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://developers.openai.com/codex" title="OpenAI Codex">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logos/openai-dark.svg" />
+      <img src="assets/logos/openai-light.svg" alt="OpenAI Codex" width="64" height="64" />
+    </picture>
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://docs.github.com/en/copilot/how-tos/copilot-cli/customize-copilot/use-hooks" title="GitHub Copilot CLI">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logos/copilot-dark.svg" />
+      <img src="assets/logos/copilot-light.svg" alt="GitHub Copilot" width="64" height="64" />
+    </picture>
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://cursor.com/docs/hooks" title="Cursor Agent CLI">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logos/cursor-dark.svg" />
+      <img src="assets/logos/cursor-light.svg" alt="Cursor Agent" width="64" height="64" />
+    </picture>
+  </a>
+</p>
+<p align="center">
+  <a href="https://opencode.ai/docs/plugins/" title="OpenCode">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logos/opencode-dark.svg" />
+      <img src="assets/logos/opencode-light.svg" alt="OpenCode" width="64" height="64" />
+    </picture>
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://pi.dev" title="Pi (pi-coding-agent)">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logos/pi-dark.svg" />
+      <img src="assets/logos/pi-light.svg" alt="Pi" width="64" height="64" />
+    </picture>
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://geminicli.com/" title="Gemini CLI">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logos/gemini-dark.svg" />
+      <img src="assets/logos/gemini-light.svg" alt="Gemini CLI" width="64" height="64" />
+    </picture>
+  </a>
+  &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;
+  <a href="https://github.com/kortex001/shieldagent/blob/main/docs/configuration.mdx" title="Hermes (hermes-agent)">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/logos/hermes-dark.svg" />
+      <img src="assets/logos/hermes-light.svg" alt="Hermes" width="64" height="64" />
+    </picture>
+  </a>
+</p>
+
+> התקן hooks לאחד או לכל שילוב: `shieldagent policies --install --cli opencode pi gemini` (או `--cli claude codex copilot cursor opencode pi gemini hermes`). השמט `--cli` לגילוי אוטומטי של CLIs מותקנים ולהנחיה.
+>
+> **Hermes** (hermes-agent, שער Slack/Telegram) נתמך גם ל**אכיפת hook חי** (`--cli hermes` — התקנה אחת מיירטת קריאות כלים מכל פלטפורמה וסוכן משנה) וגם **ביקורת** במצב לא מקוון של הפעלות השער שלו מ`~/.hermes/state.db` הבודד.
+
+---
+
+## התקנה
+
+```sh
+npm install -g shieldagent
+shieldagent policies --install   # או פשוט הרץ `shieldagent` וקבל את ההנחיה בהפעלה ראשונה
+shieldagent
+```
+
+30 מדיניויות מובנות מופעלות מיד. לוח בקרה ב-`localhost:8020`. בטל את הנחיית ההפעלה הראשונה עם `SHIELDAGENT_NO_FIRST_RUN=1`.
+
+---
+
+## מה זה עוצר
+
+| מדיניות | מה זה חוסם |
+|---|---|
+| `block-push-master` | דחיפה ישירה ל-`main` / `master` |
+| `block-force-push` | `git push --force` |
+| `block-work-on-main` | commits, merges, rebases ב-`main` / `master` |
+| `block-rm-rf` | מחיקת קבצים רקורסיבית |
+| `sanitize-api-keys` | API keys דולפים להקשר של סוכן |
+
+→ [כל 30 המדיניויות המובנות](https://docs.shieldagent.dev/built-in-policies)
+
+---
+
+## המדיניויות שלך
+
+זרוק קובץ ל-`.shieldagent/policies/` — הוא טוען באופן אוטומטי, ללא דגלים.
+בצע commit וכל הצוות יקבל אותו בפול הבא.
+
+```js
+import { customPolicies, deny, allow } from "shieldagent";
+
+customPolicies.add({
+  name: "no-production-writes",
+  match: { events: ["PreToolUse"] },
+  fn: async (ctx) => {
+    if (ctx.toolInput?.file_path?.includes("production"))
+      return deny("כתיבה לנתיבי production מחסומה.");
+    return allow();
+  },
+});
+```
+
+שלוש החלטות זמינות לכל מדיניות:
+
+| החלטה | השפעה |
+|---|---|
+| `allow()` | אשר את הפעולה |
+| `deny(message)` | חסום אותה — ההודעה חוזרת לסוכן |
+| `instruct(message)` | תן לה לעבור, אך הוסף הקשר להנחיה הבאה של הסוכן |
+
+→ [מדריך מדיניויות מותאמות אישית](https://docs.shieldagent.dev/custom-policies)
+
+---
+
+## גלויות הפעלה
+
+כל קריאת כלים שהסוכן שלך עושה מתועדת בעמודה השדורה. לוח הבקרה מראה מה רץ,
+מה היה חסום, ומה המדיניות אמרה לסוכן — כך שאתה לא מנחש
+כשמשהו הולך בצעד הלא נכון. → [מדריך לוח הבקרה](https://docs.shieldagent.dev/dashboard)
+
+---
+
+## תיעוד
+
+| | |
+|---|---|
+| [התחלה](https://docs.shieldagent.dev/getting-started) | התקנה ושלבים ראשונים |
+| [מדיניויות מובנות](https://docs.shieldagent.dev/built-in-policies) | כל 30 המדיניויות עם פרמטרים |
+| [מדיניויות מותאמות אישית](https://docs.shieldagent.dev/custom-policies) | כתוב שלך |
+| [תצורה](https://docs.shieldagent.dev/configuration) | טווחי תצורה וכללי מיזוג |
+| [לוח בקרה](https://docs.shieldagent.dev/dashboard) | מוניטור הפעלה ופעילות מדיניות |
+| [ארכיטקטורה](https://docs.shieldagent.dev/architecture) | איך מערכת ה-hook עובדת |
+
+---
+
+## רישיון
+
+MIT עם [Commons Clause](https://commonsclause.com/) — חינם לשימוש פנימי ואישי; מכירה מחדש מסחרית של shieldagent עצמו דורשת הסכם נפרד. ראה [LICENSE](./LICENSE) לטקסט המלא.
+
+---
+
+## תרומה
+
+ראה [CONTRIBUTING.md](./CONTRIBUTING.md). מדיניויות חדשות, מקרי קצה, ותרגומים - כלם מובאים בברכה.
+
+> **בנה לפני שתתחיל.** הרץ `bun install && bun run build` תחילה. המאגר הזה מריץ
+> את ה-hooks שלו עצמו, והם פותרים את ייבוא `shieldagent` כנגד ה-bundle המחומר `dist/` —
+> ללא בנייה תוכל להיתקל בשגיאות hook `Cannot find package 'shieldagent'`. בנה מחדש
+> לאחר שינוי `src/`. ראה
+> [בנה לפני שה-dev hooks בתוך המאגר יעבדו](./CONTRIBUTING.md#build-before-the-in-repo-dev-hooks-will-work).
+
+---
+
+בנוי על ידי [Naved Sheikh](https://github.com/kortex001).
+[shieldagent.dev](https://shieldagent.dev)
+
+
+</div>

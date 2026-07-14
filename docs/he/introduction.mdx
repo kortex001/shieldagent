@@ -1,0 +1,57 @@
+---
+title: "ShieldAgent AI"
+description: "ShieldAgent מספקת לסוכני AI 39 מדיניויות כשל מובנות שתופסות לולאות, דליפות סודות, קריאות כלים הרסניות ועוד בהתקנה יחידה."
+---
+
+[![npm weekly downloads](https://img.shields.io/npm/dw/shieldagent?style=flat-square&color=2ea44f)](https://www.npmjs.com/package/shieldagent)
+
+hooks ומדיניויות ל**טיפול בכשלי AI**, **התאוששות משגיאות**, ו**אמינות LLM**. שמור על סוכני ה-AI שלך אמינים ופועלים באופן אוטונומי על פני **Claude Code**, **OpenAI Codex**, **GitHub Copilot**, **Cursor Agent**, **OpenCode**, **Pi**, **Gemini CLI**, **Hermes**, וה-**Agents SDK**.
+
+סוכני AI נכשלים בדרכים צפויות. הם מפעילים פקודות הרסניות, מדליפים סודות, חורגים מהמטלה, תקועים בלולאות, או דוחפים ישירות לענף הראשי. אם משאירים ללא פקוח עין, כשלים קטנים מתגברים להפסקות, דליפות אישורים, והפסד עבודה.
+
+ShieldAgent פותרת זאת עם **מדיניויות**. כללים אלה מתחברים לכל קריאת כלי סוכן כדי **לגלות כשלים**, **להפחית אותם** (חסום, הנחה, טיהור), ו**התריע עליך** כשמשהו דורש תשומת לב. לוח מחוונים מקומי מאפשר לך לסקור כל קריאת כלי, כשל סוכן, ופעולת התאוששות לאחר מכן.
+
+אין נתונים משאירים את המכונה שלך.
+
+## התחל
+
+<CardGroup cols={2}>
+
+<Card title="39 מדיניויות מובנות" icon="shield" href="/he/built-in-policies">
+  חסום פקודות הרסניות, מנע דליפות סודות, שמור סוכנים בתוך גבולות הפרויקט, ועוד. הכל מחוץ לקופסה.
+</Card>
+
+<Card title="מדיניויות מותאמות אישית" icon="code" href="/he/custom-policies">
+  כתוב כללים שלך בـ JavaScript עם API פשוט של allow / deny / instruct.
+</Card>
+
+<Card title="מסקר סוכנים" icon="chart-line" href="/he/dashboard">
+  ראה מה עשו הסוכנים שלך בזמן שהיית רחוק. עיין בהפעלות, בדוק קריאות כלים, סקור איפה נשרפו המדיניויות.
+</Card>
+
+<Card title="תצורה קלה" icon="gear" href="/he/configuration">
+  כוונן כל מדיניות ללא קוד. הגדר רשימות אישור, ענפים מוגנים, או סף לפרויקט או בעולם.
+</Card>
+
+</CardGroup>
+
+## התחלה מהירה
+
+<CodeGroup>
+
+```bash npm
+npm install -g shieldagent
+```
+
+```bash bun
+bun add -g shieldagent
+```
+
+</CodeGroup>
+
+```bash
+shieldagent policies --install   # enable policies (or skip — `shieldagent` will offer to set them up on first run)
+shieldagent                      # launch the dashboard
+```
+
+ראה את מדריך [התחלה](/he/getting-started) להסבר מלא.

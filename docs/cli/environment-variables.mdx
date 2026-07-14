@@ -1,0 +1,47 @@
+---
+title: Environment variables
+description: "Configure shieldagent behavior with environment variables"
+---
+
+## Dashboard
+
+| Variable | Description |
+|----------|-------------|
+| `PORT` | Dashboard port (default: `8020`) |
+| `CLAUDE_PROJECTS_PATH` | Override where Claude Code project folders are found |
+| `SHIELDAGENT_DISABLE_PAGES=policies,projects` | Comma-separated dashboard pages to hide |
+| `SHIELDAGENT_ALLOWED_DEV_ORIGINS` | Hosts/IPs allowed to access dev resources. Same as `--allowed-origins`. |
+
+## Logging
+
+| Variable | Description |
+|----------|-------------|
+| `SHIELDAGENT_LOG_LEVEL=info\|warn\|error` | Server log level (default: `warn`) |
+| `SHIELDAGENT_HOOK_LOG_FILE` | Custom hook log file path, or `true` for default (`~/.shieldagent/logs/hooks.log`) |
+
+## Telemetry
+
+| Variable | Description |
+|----------|-------------|
+| `SHIELDAGENT_TELEMETRY_DISABLED=1` | Disable anonymous usage telemetry |
+
+## Authentication
+
+| Variable | Description |
+|----------|-------------|
+| `SHIELDAGENT_API_URL` | Override the api-server base URL used by `shieldagent auth` and the dashboard auth dialog. Defaults to `https://api.shieldagent.dev`; set to `http://localhost:8080` (or wherever) when running a local api-server. |
+| `SHIELDAGENT_AUTH_DIR` | Override where `auth.json` is stored (default: `~/.shieldagent`). Mostly useful for isolated tests. |
+
+## First-run prompt
+
+| Variable | Description |
+|----------|-------------|
+| `SHIELDAGENT_NO_FIRST_RUN=1` | Skip the prompt that offers to install policies on the first bare `shieldagent` invocation |
+
+## LLM (for policy evaluation)
+
+| Variable | Description |
+|----------|-------------|
+| `SHIELDAGENT_LLM_BASE_URL` | LLM API endpoint (default: `https://api.openai.com/v1`) |
+| `SHIELDAGENT_LLM_API_KEY` | API key for LLM-powered policies |
+| `SHIELDAGENT_LLM_MODEL` | Model name (default: `gpt-4o-mini`) |

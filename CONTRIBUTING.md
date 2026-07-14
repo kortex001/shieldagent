@@ -1,0 +1,101 @@
+# Contributing to ShieldAgent AI
+
+Thanks for your interest in contributing! Here's how to get started.
+
+## Prerequisites
+
+- Bun >= 1.3.0 (or Node.js >= 20.9.0)
+
+## Development Setup
+
+```bash
+git clone https://github.com/kortex001/shieldagent.git
+cd shieldagent
+bun install   # runs the `prepare` script → `bun run build`, which creates dist/
+bun run dev
+```
+
+The dev server starts at `http://localhost:8020`.
+
+### Build before the in-repo dev hooks will work
+
+This repo **dogfoods shieldagent on itself**: `.claude/settings.json` (and the
+sibling `.codex/`, `.cursor/`, `.gemini/`, `.github/hooks/`, … configs) register
+hooks that run `bun bin/shieldagent.mjs --hook <Event>`. Those hooks load the
+custom policies in `.shieldagent/policies/*.mjs`, which `import` the
+`shieldagent` package — resolved against the **compiled `dist/index.js` bundle**.
+
+If `dist/` is missing or stale you'll see hook errors like:
+
+```
+[shieldagent:hook] ERROR failed to load custom hooks from
+  .shieldagent/policies/review-policies.mjs: Cannot find package 'shieldagent' …
+```
+
+`bun install` builds `dist/` for you via its `prepare` script, so a clean clone
+just works. **Build explicitly whenever the bundle is missing or you've changed
+`src/`** (the hooks run the compiled bundle, not your live `src/`):
+
+```bash
+bun run build   # full build (Next.js + dist/)
+# …or, just the hook bundle (much faster while iterating on policies):
+bun build --target=node --format=cjs --outfile=dist/index.js src/index.ts
+```
+
+## Available Scripts
+
+| Script | Description |
+|--------|-------------|
+| `bun run dev` | Start the development server |
+| `bun run lint` | Run ESLint |
+| `bunx tsc --noEmit` | Type-check without emitting |
+| `bun run test:run` | Run tests once (Vitest) |
+| `bun run test` | Run tests in watch mode |
+| `bun run build` | Production build (Next.js) |
+
+## Project Structure
+
+```
+shieldagent/
+├── app/            # Next.js app router (pages, layouts, server actions)
+├── bin/            # CLI entry point
+├── components/     # Shared React components
+├── contexts/       # React context providers
+├── lib/            # Core logic (logging, telemetry, paths, URL utils)
+├── src/hooks/      # Hook handler, built-in policies, custom hooks loader
+├── scripts/        # Dev/start/build helper scripts
+├── __tests__/      # Test files
+├── examples/       # Example custom hook policies
+└── public/         # Static assets
+```
+
+### Key Subsystems
+
+| Directory | Description |
+|-----------|-------------|
+| `src/hooks/` | Hook handler, built-in policies, custom hooks loader |
+| `app/actions/` | Next.js server actions |
+| `app/components/` | Session viewer, project list, log viewer |
+
+### Environment Variables
+
+| Variable | Description |
+|----------|-------------|
+| `CLAUDE_PROJECTS_PATH` | Path to Claude projects directory |
+| `SHIELDAGENT_LOG_LEVEL` | Log level: `info`, `warn`, `error` (default: `warn`) |
+| `SHIELDAGENT_TELEMETRY_DISABLED` | Set to `1` to disable anonymous telemetry |
+| `SHIELDAGENT_DISABLE_PAGES` | Comma-separated pages to disable: `policies`, `projects` |
+
+## Pull Request Guidelines
+
+1. Keep changes focused — one concern per PR.
+2. Make sure all checks pass before requesting review:
+   ```bash
+   bun run lint && bunx tsc --noEmit && bun run test:run && bun run build
+   ```
+3. Include a clear description of what the PR does and why.
+4. Add tests for new functionality when applicable.
+
+## Reporting Issues
+
+Found a bug or have a feature idea? [Open an issue](https://github.com/kortex001/shieldagent/issues). The issue templates will guide you through providing the right details.

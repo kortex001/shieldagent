@@ -1,0 +1,43 @@
+---
+title: הסרת policies
+description: "הסרת hook entries מהגדרות Claude Code"
+---
+
+```bash
+shieldagent policies --uninstall [policy-names...] [options]
+```
+
+מסירה shieldagent hook entries מ-`settings.json` של Claude Code.
+
+כינויים: `shieldagent p -u`
+
+## אפשרויות
+
+| דגל | תיאור |
+|------|-------------|
+| `--scope user` | הסרה מהגדרות גלובליות (ברירת מחדל) |
+| `--scope project` | הסרה מהגדרות פרויקט |
+| `--scope local` | הסרה מהגדרות מקומיות |
+| `--scope all` | הסרה מכל ההיקפים בו-זמנית |
+| `--custom` / `-c` | ניקוי `customPoliciesPath` מהתצורה |
+
+## התנהגות
+
+- **ללא שמות policies** - מסירה את כל shieldagent hook entries מקובץ ההגדרות
+- **שמות ספציפיים** - מכבה את ה-policies הללו אך משאירה hooks מותקנים
+
+## דוגמאות
+
+```bash
+# הסרת כל ה-hooks בעולם
+shieldagent policies --uninstall
+
+# השבתת policy ספציפי (משאירה hooks מותקנים)
+shieldagent policies --uninstall block-sudo
+
+# הסרת hooks מכל היקף
+shieldagent policies --uninstall --scope all
+
+# ניקוי נתיב custom policies
+shieldagent policies --uninstall --custom
+```
