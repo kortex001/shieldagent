@@ -38,7 +38,7 @@ jobs:
           repositories: platform
 
       - name: Checkout FailproofAI/platform main
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
         with:
           repository: FailproofAI/platform
           # Persist the app token so `git push` below bypasses the ruleset.
